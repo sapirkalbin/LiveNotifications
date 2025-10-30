@@ -15,12 +15,6 @@ object NotificationHelper {
                 "Ongoing Timer",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply { description = "Channel for ongoing timer demo" }
-
-            // Allow bubbles on Android 11+ (API 30) — required for bubble notifications to appear
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                channel.setAllowBubbles(true)
-            }
-
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(channel)
         }
