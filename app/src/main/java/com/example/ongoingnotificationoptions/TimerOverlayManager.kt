@@ -24,9 +24,11 @@ object TimerOverlayManager {
     private var endTime = System.currentTimeMillis() + 60 * 60 * 1000L
 
     fun showOverlay(context: Context) {
-        if (!Settings.canDrawOverlays(context) || composeView != null) return
+        // Use applicationContext to avoid tying the overlay to a specific Activity window token
+        val appCtx = context.applicationContext
+        if (!Settings.canDrawOverlays(appCtx) || composeView != null) return
 
-        composeView = ComposeView(context).apply {
+        composeView = ComposeView(appCtx).apply {
             setContent {
                 var remainingTime by remember { mutableStateOf(3600L) }
 
@@ -50,7 +52,7 @@ object TimerOverlayManager {
             }
         }
 
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val windowManager = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -58,9 +60,30 @@ object TimerOverlayManager {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else
                 WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
-        windowManager.addView(composeView, params)
+        try {
+            windowManager.addView(composeView, params)
+        } catch (e: Exception) {
+            // Log/ignore if addView fails (e.g., bad token)
+        }
+    }
+
+    fun hideOverlay(context: Context) {
+        val appCtx = context.applicationContext
+        val wm = appCtx.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+        val view = composeView ?: return
+        try {
+            wm.removeView(view)
+        } catch (e: Exception) {
+            try {
+                wm.removeViewImmediate(view)
+            } catch (ex: Exception) {
+                // ignore
+            }
+        } finally {
+            composeView = null
+        }
     }
 }
