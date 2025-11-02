@@ -4,8 +4,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.media.Image
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 
 object SnackbarNotificationManager {
@@ -18,23 +20,18 @@ object SnackbarNotificationManager {
     fun initialize(context: Context, notifManager: NotificationManager) {
         notificationManager = notifManager
         appContext = context.applicationContext
-        // Use HIGH importance so the notification can appear as a heads-up/banner when posted.
-        // Note: if the channel was already created with a different importance on the device,
-        // changing the code won't modify the existing channel importance. During development
-        // you may need to uninstall the app or delete the channel (notificationManager.deleteNotificationChannel(CHANNEL_ID))
-        // to see the new behavior.
         val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH)
         channel.enableVibration(true)
         channel.importance = NotificationManager.IMPORTANCE_HIGH
         notificationManager.createNotificationChannel(channel)
     }
 
-    private enum class OrderState(val delay: Long, val title: String, val text: String, val progress: Int, val indeterminate: Boolean) {
-        INITIALIZING(5000, "Placing order", "Confirming with bakery...", 0, true),
-        FOOD_PREPARATION(9000, "Preparing order", "Next: delivery", 10, false),
-        FOOD_ENROUTE(13000, "Order en route", "On the way", 20, false),
-        FOOD_ARRIVING(3000, "Arrival", "Dropped off", 90, false),
-        ORDER_COMPLETE(0, "Order complete", "Enjoy your snack!", 100, false)
+    private enum class OrderState(val delay: Long, val title: String, val text: String, val progress: Int, val indeterminate: Boolean, @DrawableRes val image: Int) {
+        INITIALIZING(5000, "Placing order", "Confirming with bakery...", 0, true, R.drawable.cupcake),
+        FOOD_PREPARATION(5000, "Preparing order", "Next: delivery", 10, false, R.drawable.cupcake),
+        FOOD_ENROUTE(13000, "Order en route", "On the way", 20, false, R.drawable.cupcake),
+        FOOD_ARRIVING(3000, "Arrival", "Dropped off", 90, false, R.drawable.cupcake),
+        ORDER_COMPLETE(0, "Order complete", "Enjoy your snack!", 100, false, R.drawable.cupcake)
     }
 
     private var handler: Handler? = null
@@ -80,16 +77,13 @@ object SnackbarNotificationManager {
         }
 
         try {
-            val bmp = BitmapFactory.decodeResource(appContext.resources, R.drawable.cupcake)
+            val bmp = BitmapFactory.decodeResource(appContext.resources, state.image)
             builder.setLargeIcon(bmp)
         } catch (_: Throwable) { }
 
         // If COUNTDOWN stage, start countdown now and show ETA/progress. Pause progression until countdown finishes.
         if (state == OrderState.FOOD_ENROUTE) {
             DeliveryCountdown.start(totalSeconds)
-            builder.setContentText("${state.text} • ETA: ${DeliveryCountdown.format()}")
-            val notification = builder.build()
-            notificationManager.notify(NOTIFICATION_ID, notification)
 
             // start ETA updater if not already
             if (updateEtaRunnable == null) createAndPostEtaUpdater()
@@ -148,8 +142,8 @@ object SnackbarNotificationManager {
                 if (total > 0 && remaining > 0) {
                     val builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_launcher_foreground)
-                        .setContentTitle("Delivery on the way")
-                        .setContentText("ETA: ${DeliveryCountdown.format()}")
+                        .setContentTitle(OrderState.FOOD_ENROUTE.title)
+                        .setContentText("${OrderState.FOOD_ENROUTE.text}: ${DeliveryCountdown.format()}")
                         .setOngoing(true)
                         // show percent complete in 20..90 so the bar increases consistently
                         .setProgress(100, kotlin.math.max(20, 90 - ((remaining * 70) / total)), false)

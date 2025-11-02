@@ -70,7 +70,7 @@ fun LiveUpdateSample() {
                 Button(
                     onClick = {
                         // Start the notification + countdown inside SnackbarNotificationManager
-                        val testEtaSeconds = 30 // short test ETA for quick verification (30 seconds)
+                        val testEtaSeconds = 15 // short test ETA for quick verification (15 seconds)
                         SnackbarNotificationManager.start(testEtaSeconds)
                         scope.launch {
                             snackbarHostState.showSnackbar("Order placed")
