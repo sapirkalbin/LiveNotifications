@@ -67,6 +67,7 @@ object SnackbarNotificationManager {
             .setContentText(state.text)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setOnlyAlertOnce(true)
 
         if (state.indeterminate) {
