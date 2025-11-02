@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +68,9 @@ fun LiveUpdateSample() {
             ) {
                 NotificationPermission()
                 Spacer(modifier = Modifier.height(4.dp))
-                NotificationPostPromotedPermission()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
+                    NotificationPostPromotedPermission()
+
                 Button(
                     onClick = {
                         // Start the notification + countdown inside SnackbarNotificationManager
@@ -116,6 +120,7 @@ fun NotificationPermission() {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.BAKLAVA)
 @Composable
 fun NotificationPostPromotedPermission() {
     val context = LocalContext.current

@@ -4,10 +4,11 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.BitmapFactory
-import android.media.Image
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 
 object SnackbarNotificationManager {
@@ -65,10 +66,8 @@ object SnackbarNotificationManager {
             .setContentTitle(state.title)
             .setContentText(state.text)
             .setOngoing(true)
-            // Request high priority for compatibility with older devices
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            // Use defaults (sound/vibrate) so the system may show a heads-up/banner
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setOnlyAlertOnce(true)
 
         if (state.indeterminate) {
             builder.setProgress(0, 0, true)
@@ -147,8 +146,7 @@ object SnackbarNotificationManager {
                         .setOngoing(true)
                         // show percent complete in 20..90 so the bar increases consistently
                         .setProgress(100, kotlin.math.max(20, 90 - ((remaining * 70) / total)), false)
-                        .setPriority(NotificationCompat.PRIORITY_HIGH)
-                        .setDefaults(NotificationCompat.DEFAULT_ALL)
+                        .setOnlyAlertOnce(true)
 
                     try {
                         val bmp = BitmapFactory.decodeResource(appContext.resources, R.drawable.cupcake)
@@ -163,6 +161,7 @@ object SnackbarNotificationManager {
         handler?.post(updateEtaRunnable!!)
     }
 
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     fun isPostPromotionsEnabled(): Boolean {
         return notificationManager.canPostPromotedNotifications()
     }
