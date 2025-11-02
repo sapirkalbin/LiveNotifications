@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,9 @@ fun LiveUpdateSample() {
                 NotificationPostPromotedPermission()
                 Button(
                     onClick = {
-                        onCheckout()
+                        // Start the notification + countdown inside SnackbarNotificationManager
+                        val testEtaSeconds = 30 // short test ETA for quick verification (30 seconds)
+                        SnackbarNotificationManager.start(testEtaSeconds)
                         scope.launch {
                             snackbarHostState.showSnackbar("Order placed")
                         }
@@ -77,7 +80,6 @@ fun LiveUpdateSample() {
                     Text("לחץ להפעלת נוטיפיקציה חיה")
                 }
 
-                // Explanatory text shown below the UI, centered and wrapped
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "אפליקציה לדוגמה המציגה התראות מתמשכות.\nמבקשת הרשאת שליחת התראות ומציגה הודעה שמתעדכנת לפי שלבי הזמנה.",
@@ -85,17 +87,13 @@ fun LiveUpdateSample() {
                         .fillMaxWidth()
                         .padding(horizontal = 32.dp),
                     style = TextStyle(
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
+                        fontWeight = FontWeight.W300,
                     ),
                     textAlign = TextAlign.Center,
                 )
             }
         }
     }
-}
-
-fun onCheckout() {
-    SnackbarNotificationManager.start()
 }
 
 @OptIn(ExperimentalPermissionsApi::class)
