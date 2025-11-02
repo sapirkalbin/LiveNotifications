@@ -31,10 +31,10 @@ object SnackbarNotificationManager {
 
     private enum class OrderState(val delay: Long, val title: String, val text: String, val progress: Int, val indeterminate: Boolean) {
         INITIALIZING(5000, "Placing order", "Confirming with bakery...", 0, true),
-        FOOD_PREPARATION(9000, "Preparing order", "Next: delivery", 25, false),
-        FOOD_ENROUTE(13000, "Order en route", "On the way", 50, false),
-        FOOD_ARRIVING(18000, "Arrival", "Dropped off", 75, false),
-        ORDER_COMPLETE(21000, "Order complete", "Enjoy your snack!", 100, false)
+        FOOD_PREPARATION(9000, "Preparing order", "Next: delivery", 10, false),
+        FOOD_ENROUTE(13000, "Order en route", "On the way", 20, false),
+        FOOD_ARRIVING(3000, "Arrival", "Dropped off", 90, false),
+        ORDER_COMPLETE(0, "Order complete", "Enjoy your snack!", 100, false)
     }
 
     private var handler: Handler? = null
@@ -85,16 +85,9 @@ object SnackbarNotificationManager {
         } catch (_: Throwable) { }
 
         // If COUNTDOWN stage, start countdown now and show ETA/progress. Pause progression until countdown finishes.
-        if (state == OrderState.FOOD_ARRIVING) {
+        if (state == OrderState.FOOD_ENROUTE) {
             DeliveryCountdown.start(totalSeconds)
-            val total = DeliveryCountdown.totalSeconds
-            val remaining = DeliveryCountdown.remainingSeconds
             builder.setContentText("${state.text} • ETA: ${DeliveryCountdown.format()}")
-            if (total > 0) {
-                // compute percent complete in 0..100 so progress increases as time passes and stays consistent
-                val percentComplete = kotlin.math.max(0, ((total - remaining) * 100) / total)
-                builder.setProgress(100, percentComplete, false)
-            }
             val notification = builder.build()
             notificationManager.notify(NOTIFICATION_ID, notification)
 
@@ -155,11 +148,11 @@ object SnackbarNotificationManager {
                 if (total > 0 && remaining > 0) {
                     val builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_launcher_foreground)
-                        .setContentTitle("משלוח בדרך")
+                        .setContentTitle("Delivery on the way")
                         .setContentText("ETA: ${DeliveryCountdown.format()}")
                         .setOngoing(true)
-                        // show percent complete in 0..100 so the bar increases consistently
-                        .setProgress(100, kotlin.math.max(0, ((total - remaining) * 100) / total), false)
+                        // show percent complete in 20..90 so the bar increases consistently
+                        .setProgress(100, kotlin.math.max(20, 90 - ((remaining * 70) / total)), false)
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setDefaults(NotificationCompat.DEFAULT_ALL)
 
